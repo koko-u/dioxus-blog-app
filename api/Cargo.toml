@@ -28,6 +28,16 @@ derive_more = { workspace = true, default-features = true, features = [
     "is_variant",
 ] }
 eyre = { workspace = true, default-features = true, features = ["auto-install"] }
+garde = { workspace = true, default-features = true, features = [
+    "derive",
+    "email",
+    "pattern",
+    "rust_decimal",
+    "serde",
+    "unicode",
+    "url",
+] }
+into_inner = { workspace = true }
 rust_decimal = { workspace = true, default-features = true, features = [
     "db-tokio-postgres",
     "macros",
@@ -78,16 +88,6 @@ uuid = { workspace = true, default-features = true, features = [
     "fast-rng",
     "v7",
 ] }
-garde = { workspace = true, default-features = true, features = [
-    "derive",
-    "email",
-    "pattern",
-    "rust_decimal",
-    "serde",
-    "unicode",
-    "url",
-] }
-into_inner = { workspace = true }
 
 axum = { workspace = true, default-features = true, features = ["macros"] }
 tokio = { workspace = true, default-features = true, features = ["full"] }

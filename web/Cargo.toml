@@ -1,6 +1,29 @@
 [package]
 name = "web"
-version = "0.0.0"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[features]
+default = ["web"]
+web = ["dioxus/web"]
+desktop = ["dioxus/desktop"]
+mobile = ["dioxus/mobile"]
 
 [dependencies]
+common = { workspace = true }
+dioxus = { workspace = true, default-features = true, features = ["router"] }
+dioxus-sdk-storage = { workspace = true }
+reqwest = { workspace = true, default-features = true, features = [
+    "json",
+    "query",
+] }
+rust_decimal = { workspace = true, features = ["std"] }
+strum = { workspace = true }
+uuid = { workspace = true, default-features = true, features = [
+    "fast-rng",
+    "serde",
+    "v7",
+    "js",
+] }

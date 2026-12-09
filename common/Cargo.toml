@@ -16,12 +16,7 @@ api = [
     "uuid/fast-rng",
     "uuid/v7",
 ]
-web = [
-    "rust_decimal/wasm",
-    "time/wasm-bindgen",
-    "uuid/js",
-    "garde/js-sys",
-]
+web = ["rust_decimal/wasm", "time/wasm-bindgen", "uuid/js", "garde/js-sys"]
 
 [dependencies]
 better_default = { workspace = true }
@@ -36,6 +31,13 @@ derive_more = { workspace = true, default-features = true, features = [
     "try_from",
     "is_variant",
 ] }
+garde = { workspace = true, default-features = true, features = [
+    "derive",
+    "email",
+    "rust_decimal",
+    "serde",
+    "url",
+] }
 into_inner = { workspace = true }
 rust_decimal = { workspace = true, default-features = true }
 serde = { workspace = true, default-features = true, features = ["derive"] }
@@ -45,13 +47,6 @@ time = { workspace = true, default-features = true, features = [
     "serde-human-readable",
 ] }
 uuid = { workspace = true, default-features = true, features = ["serde"] }
-garde = { workspace = true, default-features = true, features = [
-    "derive",
-    "email",
-    "rust_decimal",
-    "serde",
-    "url",
-] }
 
 [dependencies.utoipa]
 workspace = true
