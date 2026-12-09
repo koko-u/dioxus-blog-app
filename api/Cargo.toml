@@ -1,0 +1,119 @@
+[package]
+name = "api"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[features]
+default = []
+api-doc = ["dep:scalar_api_reference"]
+
+[dependencies]
+better_default = { workspace = true }
+clap = { workspace = true, default-features = true, features = [
+    "derive",
+    "env",
+] }
+color-eyre = { workspace = true }
+derive_more = { workspace = true, default-features = true, features = [
+    "constructor",
+    "deref_mut",
+    "deref",
+    "display",
+    "error",
+    "from",
+    "from_str",
+    "try_from",
+    "is_variant",
+] }
+eyre = { workspace = true, default-features = true, features = ["auto-install"] }
+rust_decimal = { workspace = true, default-features = true, features = [
+    "db-tokio-postgres",
+    "macros",
+    "serde-with-arbitrary-precision",
+    "serde-with-float",
+    "serde-with-str",
+    "serde_json",
+] }
+secrecy = { workspace = true, default-features = true, features = ["serde"] }
+serde = { workspace = true, default-features = true, features = ["derive"] }
+serde_json = { workspace = true, default-features = true, features = [
+    "preserve_order",
+    "arbitrary_precision",
+] }
+sqlx = { workspace = true, default-features = true, features = [
+    "macros",
+    "postgres",
+    "runtime-tokio",
+    "tls-rustls",
+    "uuid",
+    "time",
+    "rust_decimal",
+] }
+sqlx-qb-helper = { workspace = true }
+time = { workspace = true, default-features = true, features = [
+    "formatting",
+    "local-offset",
+    "macros",
+    "parsing",
+    "serde",
+    "serde-human-readable",
+    "serde-well-known",
+] }
+tracing = { workspace = true, default-features = true, features = ["log"] }
+tracing-subscriber = { workspace = true, default-features = true, features = [
+    "env-filter",
+    "json",
+    "local-time",
+    "matchers",
+    "time",
+    "tracing",
+    "tracing-log",
+    "tracing-serde",
+] }
+url = { workspace = true, default-features = true, features = ["serde"] }
+uuid = { workspace = true, default-features = true, features = [
+    "serde",
+    "fast-rng",
+    "v7",
+] }
+garde = { workspace = true, default-features = true, features = [
+    "derive",
+    "email",
+    "pattern",
+    "rust_decimal",
+    "serde",
+    "unicode",
+    "url",
+] }
+into_inner = { workspace = true }
+
+axum = { workspace = true, default-features = true, features = ["macros"] }
+tokio = { workspace = true, default-features = true, features = ["full"] }
+tower-http = { workspace = true, default-features = true, features = ["full"] }
+
+utoipa = { workspace = true, default-features = true, features = [
+    "config",
+    "decimal_float",
+    "preserve_path_order",
+    "preserve_order",
+    "time",
+    "url",
+    "uuid",
+] }
+
+aws-config = { workspace = true, default-features = true, features = [] }
+aws-sdk-s3 = { workspace = true, default-features = true, features = [] }
+
+axum-keycloak-auth = { workspace = true, default-features = true, features = [] }
+
+[dependencies.common]
+workspace = true
+features = ["api"]
+
+[dependencies.scalar_api_reference]
+workspace = true
+optional = true
+default-features = true
+features = ["axum"]

@@ -1,0 +1,60 @@
+[workspace]
+members = ["api", "common", "web"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+authors = ["KOZAKI Tsuneaki <kozaki.tsuneaki@gmail.com>"]
+license = "MIT"
+edition = "2024"
+
+[workspace.dependencies]
+common = { path = "./common", default-features = false }
+
+better_default = { version = "1.0.5" }
+clap = { version = "4.6.10", default-features = false }
+color-eyre = { version = "0.6.5" }
+derive_more = { version = "2.1.1", default-features = false }
+eyre = { version = "0.6.14", default-features = false }
+into_inner = { version = "0.1.2" }
+itertools = { version = "0.15.0" }
+rslug = { version = "0.3.0" }
+rust_decimal = { version = "1.43.0", default-features = false }
+secrecy = { version = "0.10.3", default-features = false }
+serde = { version = "1.0.229", default-features = false }
+serde_json = { version = "1.0.154", default-features = false }
+sql-forge = { version = "0.5.0" }
+sqlx = { version = "0.9.1", default-features = false }
+sqlx-qb-helper = { git = "https://github.com/koko-u/sqlx-qb-helper", tag = "v0.9.3" }
+strum = { version = "0.28.0", default-features = false }
+time = { version = "0.3.55", default-features = false }
+tracing = { version = "0.1.44", default-features = false }
+tracing-subscriber = { version = "0.3.23", default-features = false }
+url = { version = "2.5.9", default-features = false }
+uuid = { version = "1.29.3", default-features = false }
+
+# backend
+axum = { version = "0.8.9", default-features = false }
+axum-extra = { version = "0.12.6", default-features = false }
+garde = { version = "0.23.0", default-features = false }
+hyper = { version = "1.13.0", features = ["full"] }
+tokio = { version = "1.54.1", features = ["full"] }
+tokio-util = { version = "0.7.20", features = ["full"] }
+tower = { version = "0.5.3", features = ["full"] }
+tower-http = { version = "0.7.1", features = ["full"] }
+
+scalar_api_reference = { version = "0.2.34", default-features = false }
+utoipa = { version = "6.0.0", default-features = false }
+
+aws-config = { version = "1.13.4", default-features = false }
+aws-sdk-s3 = { version = "1.163.0", default-features = false }
+
+axum-keycloak-auth = { version = "0.8.4", default-features = false }
+
+# frontend
+dioxus = { version = "0.7.10", default-features = false }
+dioxus-sdk-storage = { version = "0.7.0" }
+reqwest = { version = "0.13.5", default-features = false }
+
+[profile.dev]
+debug = "line-tables-only"

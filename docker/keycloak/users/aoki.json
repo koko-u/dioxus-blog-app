@@ -1,0 +1,15 @@
+{
+  "username": "aoki",
+  "firstName": "青木",
+  "lastName": "太郎",
+  "email": "aoki@example.com",
+  "emailVerified": true,
+  "enabled": true,
+  "credentials": [
+    {
+      "type": "password",
+      "value": "l4dKITK6QACH",
+      "temporary": false
+    }
+  ]
+}

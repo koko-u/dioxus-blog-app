@@ -1,0 +1,15 @@
+{
+  "username": "chiura",
+  "firstName": "千浦",
+  "lastName": "晶子",
+  "email": "chiura@example.com",
+  "emailVerified": true,
+  "enabled": true,
+  "credentials": [
+    {
+      "type": "password",
+      "value": "bJTF5nRPdiJ5",
+      "temporary": false
+    }
+  ]
+}
