@@ -9,7 +9,8 @@ use crate::shared;
     http::header::InvalidHeaderValue,
     sqlx::Error,
     std::io::Error,
-    url::ParseError
+    url::ParseError,
+    shared::SlugError
 )]
 pub struct ServerError(Box<dyn std::error::Error + Send + Sync + 'static>);
 

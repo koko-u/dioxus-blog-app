@@ -1,0 +1,12 @@
+# Override the directory used for migrations files.
+#
+# Relative to the crate root for `sqlx::migrate!()`, or the current directory for `sqlx-cli`.
+[migrate]
+migrations-dir = "api/migrations"
+
+# Set default options for new migrations.
+[migrate.defaults]
+# Specify reversible migrations by default (for `sqlx migrate create`).
+#
+# Defaults to "inferred": uses the type of the last migration, or "simple" otherwise.
+migration-type = "reversible"

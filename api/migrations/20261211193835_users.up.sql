@@ -20,5 +20,3 @@ CREATE TRIGGER "user_update_at_tgr"
     FOR EACH ROW
 EXECUTE PROCEDURE moddatetime("updated_at");
 
--- migrate:down
-DROP TABLE "users";

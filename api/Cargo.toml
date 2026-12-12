@@ -88,6 +88,8 @@ uuid = { workspace = true, default-features = true, features = [
     "fast-rng",
     "v7",
 ] }
+futures-util = { workspace = true, default-features = true }
+rslug = { workspace = true }
 
 axum = { workspace = true, default-features = true, features = ["macros"] }
 tokio = { workspace = true, default-features = true, features = ["full"] }

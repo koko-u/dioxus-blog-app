@@ -4,11 +4,15 @@ use axum::extract;
 use sqlx::postgres;
 
 use crate::config;
+use crate::repository;
+use crate::shared;
 
 #[derive(Debug, Clone, extract::FromRef)]
 pub struct AppState {
     pub config: sync::Arc<config::AppConfig>,
     pub pool: sqlx::PgPool,
+    pub slug_creator: shared::services::SlugCreator,
+    pub repository: repository::AppRepository,
 }
 
 impl AppState {
@@ -30,6 +34,15 @@ impl AppState {
             .connect(&database_url)
             .await?;
 
-        Ok(Self { config, pool })
+        let slug_creator = shared::services::SlugCreator::default();
+
+        let repository = repository::AppRepository::new(pool.clone());
+
+        Ok(Self {
+            config,
+            pool,
+            slug_creator,
+            repository,
+        })
     }
 }
