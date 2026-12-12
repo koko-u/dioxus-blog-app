@@ -16,13 +16,16 @@ clap = { version = "4.6.10", default-features = false }
 color-eyre = { version = "0.6.5" }
 derive_more = { version = "2.1.1", default-features = false }
 eyre = { version = "0.6.14", default-features = false }
+futures-util = { version = "0.3.34", default-features = false }
+garde-report-macro = { git = "https://github.com/koko-u/garde-report-macro.git", tag = "v0.23.0" }
 into_inner = { version = "0.1.2" }
 itertools = { version = "0.15.0" }
+pipe-trait = { version = "0.4.0" }
 rslug = { version = "0.3.0" }
 rust_decimal = { version = "1.43.0", default-features = false }
 secrecy = { version = "0.10.3", default-features = false }
-serde = { version = "1.0.229", default-features = false }
-serde_json = { version = "1.0.154", default-features = false }
+serde = { version = "1.0.230", default-features = false }
+serde_json = { version = "1.0.157", default-features = false }
 sql-forge = { version = "0.5.0" }
 sqlx = { version = "0.9.1", default-features = false }
 sqlx-qb-helper = { git = "https://github.com/koko-u/sqlx-qb-helper", tag = "v0.9.3" }
@@ -32,24 +35,22 @@ tracing = { version = "0.1.44", default-features = false }
 tracing-subscriber = { version = "0.3.23", default-features = false }
 url = { version = "2.5.9", default-features = false }
 uuid = { version = "1.29.3", default-features = false }
-futures-util = { version = "0.3.34", default-features = false }
-
 
 # backend
 axum = { version = "0.8.9", default-features = false }
 axum-extra = { version = "0.12.6", default-features = false }
 garde = { version = "0.23.0", default-features = false }
-hyper = { version = "1.13.0", features = ["full"] }
+hyper = { version = "1.13.1", features = ["full"] }
 tokio = { version = "1.54.1", features = ["full"] }
 tokio-util = { version = "0.7.20", features = ["full"] }
 tower = { version = "0.5.3", features = ["full"] }
 tower-http = { version = "0.7.1", features = ["full"] }
 
-scalar_api_reference = { version = "0.2.34", default-features = false }
+scalar_api_reference = { version = "0.2.37", default-features = false }
 utoipa = { version = "6.0.0", default-features = false }
 
-aws-config = { version = "1.13.4", default-features = false }
-aws-sdk-s3 = { version = "1.163.0", default-features = false }
+aws-config = { version = "1.14.0", default-features = false }
+aws-sdk-s3 = { version = "1.164.0", default-features = false }
 
 axum-keycloak-auth = { version = "0.8.4", default-features = false }
 

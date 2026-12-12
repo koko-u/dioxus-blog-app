@@ -5,7 +5,7 @@ use crate::features::categories::rows;
 pub struct CategoryModel {
     pub id: models::CategoryId,
     pub name: String,
-    pub slug: String,
+    pub slug: models::CategorySlug,
 }
 
 impl From<rows::CategoryRow> for CategoryModel {
@@ -13,7 +13,7 @@ impl From<rows::CategoryRow> for CategoryModel {
         Self {
             id: row.id.into(),
             name: row.name,
-            slug: row.slug,
+            slug: row.slug.into(),
         }
     }
 }

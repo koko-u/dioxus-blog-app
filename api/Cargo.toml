@@ -28,6 +28,7 @@ derive_more = { workspace = true, default-features = true, features = [
     "is_variant",
 ] }
 eyre = { workspace = true, default-features = true, features = ["auto-install"] }
+futures-util = { workspace = true, default-features = true }
 garde = { workspace = true, default-features = true, features = [
     "derive",
     "email",
@@ -37,7 +38,10 @@ garde = { workspace = true, default-features = true, features = [
     "unicode",
     "url",
 ] }
+garde-report-macro = { workspace = true }
 into_inner = { workspace = true }
+pipe-trait = { workspace = true }
+rslug = { workspace = true }
 rust_decimal = { workspace = true, default-features = true, features = [
     "db-tokio-postgres",
     "macros",
@@ -88,8 +92,6 @@ uuid = { workspace = true, default-features = true, features = [
     "fast-rng",
     "v7",
 ] }
-futures-util = { workspace = true, default-features = true }
-rslug = { workspace = true }
 
 axum = { workspace = true, default-features = true, features = ["macros"] }
 tokio = { workspace = true, default-features = true, features = ["full"] }

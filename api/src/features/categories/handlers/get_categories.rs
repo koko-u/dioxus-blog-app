@@ -21,7 +21,7 @@ pub async fn get_categories(
     axum::Extension(current_user): axum::Extension<auth::models::CurrentUser>,
     extract::State(repository): extract::State<repository::AppRepository>,
 ) -> Result<axum::Json<Vec<responses::CategoryResponse>>, errors::ApiError> {
-    let categories = repository.categories.select_all(current_user.id).await?;
+    let categories = repository.categories.select_by_user_id(current_user.id).await?;
 
     let response = categories
         .into_iter()

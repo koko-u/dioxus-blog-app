@@ -14,6 +14,15 @@ use crate::shared;
 )]
 pub struct ServerError(Box<dyn std::error::Error + Send + Sync + 'static>);
 
+impl ServerError {
+    pub fn is_unique_violation(&self) -> bool {
+        match self.0.downcast_ref::<sqlx::Error>() {
+            Some(sqlx::Error::Database(database_error)) => database_error.is_unique_violation(),
+            _ => false,
+        }
+    }
+}
+
 impl response::IntoResponse for ServerError {
     fn into_response(self) -> response::Response {
         tracing::error!(error = %self);

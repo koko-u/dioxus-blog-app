@@ -32,21 +32,20 @@ pub async fn create_category(
     let command = request.validate_into()?;
 
     // create category
-    let category = shared::transaction::<_, _, _>(&pool, |tx| {
+    let category = shared::transaction(&pool, |tx| {
         async move {
             slug_creator
                 .create(&command, tx, |tx, slug| {
                     let categories = repository.categories.clone();
                     let name = command.name.clone();
                     let user_id = current_user.id;
+                    let slug = models::CategorySlug::new(slug);
                     async move {
-                        let row = categories.insert(tx, name.as_str(), slug, user_id).await;
+                        let row = categories.insert(tx, name.as_str(), user_id, &slug).await;
                         match row {
                             // success insert row
-                            Ok(Some(row)) => Ok(Some(models::CategoryModel::from(row))),
-                            // slug value is conflict
-                            Ok(None) => Ok(None),
-                            // SQL command error
+                            Ok(row) => Ok(models::CategoryModel::from(row)),
+                            // SQL command error or slug generation limit
                             Err(err) => Err(err),
                         }
                     }
@@ -58,6 +57,6 @@ pub async fn create_category(
     })
     .await?;
 
-    let location = format!("/api/categories/{}", category.id);
+    let location = format!("/api/categories/{}", category.slug);
     Ok(shared::responses::created(location, category.into()))
 }

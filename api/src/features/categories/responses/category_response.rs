@@ -12,7 +12,7 @@ impl From<models::CategoryModel> for CategoryResponse {
         Self {
             id: value.id.into_inner(),
             name: value.name,
-            slug: value.slug,
+            slug: value.slug.into_inner(),
         }
     }
 }
