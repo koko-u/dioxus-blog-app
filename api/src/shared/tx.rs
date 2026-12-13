@@ -11,18 +11,29 @@ impl<'c> Tx<'c> {
         Self(tx)
     }
 
+    /// ネストした新たなトランザクションを作成します
+    ///
+    /// SQLx + PostgreSQL でネストしたトランザクションは SAVE POINT を作成します。
+    /// 子供の Tx<'_> はコミットするとその時点の SAVE POINT を開放し、ロールバックは SAVE POINT まで戻ります
+    pub async fn begin_nested<'a>(&'a mut self) -> Result<Tx<'a>, sqlx::Error> {
+        use sqlx::Acquire as _;
+
+        let nested = (&mut self.0).begin().await?;
+        Ok(Tx::new(nested))
+    }
+
     /// コネクションオブジェクトへの可変参照を取り出します
     pub fn conn(&mut self) -> &mut sqlx::PgConnection {
         self.0.as_mut()
     }
 
-    /// 非公開 commit
-    async fn commit(self) -> Result<(), sqlx::Error> {
+    /// トランザクションをコミットします
+    pub async fn commit(self) -> Result<(), sqlx::Error> {
         self.0.commit().await
     }
 
-    /// 非公開 rollback
-    async fn rollback(self) -> Result<(), sqlx::Error> {
+    /// トランザクションを rollback します
+    pub async fn rollback(self) -> Result<(), sqlx::Error> {
         self.0.rollback().await
     }
 }

@@ -70,13 +70,21 @@ impl SlugCreator {
                 };
                 return Err(error.into());
             }
-            let created = create(tx, &slug).await;
+
+            // ループのたびにネストしたトランザクションを作成する
+            let mut attempt_tx = tx.begin_nested().await?;
+
+            let created = create(&mut attempt_tx, &slug).await;
             match created {
                 Ok(created) => {
                     // successfully created with the slug
+                    attempt_tx.commit().await?;
+
                     break created;
                 }
                 Err(error) if error.is_unique_violation() => {
+                    attempt_tx.rollback().await?;
+
                     // slug already exists, try again with a new slug
                     slug = format!("{base_slug}-{i}");
                     i += 1;
@@ -84,8 +92,10 @@ impl SlugCreator {
                     continue;
                 }
                 Err(error) => {
+                    attempt_tx.rollback().await?;
+
                     // database error
-                    return Err(error.into());
+                    return Err(error);
                 }
             }
         };
