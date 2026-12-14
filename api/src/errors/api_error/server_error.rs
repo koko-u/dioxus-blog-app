@@ -1,6 +1,7 @@
 use axum::http;
 use axum::response;
 
+use crate::errors::NotYetImplemented;
 use crate::shared;
 
 #[derive(Debug, derive_more::Display, derive_more::Error, derive_more::From)]
@@ -20,6 +21,10 @@ impl ServerError {
             Some(sqlx::Error::Database(database_error)) => database_error.is_unique_violation(),
             _ => false,
         }
+    }
+
+    pub fn not_yet_implemented() -> Self {
+        ServerError(Box::new(NotYetImplemented))
     }
 }
 
