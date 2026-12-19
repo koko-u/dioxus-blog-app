@@ -7,7 +7,6 @@ mod errors;
 mod features;
 mod routes;
 mod shared;
-mod repository;
 
 pub use features::auth::models::AppRole;
 pub use routes::protected_routes;

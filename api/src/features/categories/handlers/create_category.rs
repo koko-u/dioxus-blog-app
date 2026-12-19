@@ -3,9 +3,9 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::categories::models;
+use crate::features::categories::repositories;
 use crate::features::categories::requests;
 use crate::features::categories::responses;
-use crate::repository;
 use crate::shared;
 
 #[utoipa::path(
@@ -21,42 +21,45 @@ use crate::shared;
 )]
 pub async fn create_category(
     axum::Extension(current_user): axum::Extension<auth::models::CurrentUser>,
-    extract::State(pool): extract::State<sqlx::PgPool>,
-    extract::State(repository): extract::State<repository::AppRepository>,
+    extract::State(db): extract::State<sea_orm::DatabaseConnection>,
     extract::State(slug_creator): extract::State<shared::services::SlugCreator>,
     extract::Json(request): extract::Json<requests::CreateCategoryRequest>,
 ) -> Result<shared::responses::Created<responses::CategoryResponse>, errors::ApiError> {
     use futures_util::FutureExt as _;
+    use pipe_trait::Pipe as _;
 
     // validate request
     let command = request.validate_into()?;
 
     // create category
-    let category = shared::transaction(&pool, |tx| {
-        async move {
+    let created = db
+        .transaction_async(async move |tx| {
+            let slug_source = command.clone();
+            let user_id = current_user.id;
             slug_creator
-                .create(&command, tx, |tx, slug| {
-                    let categories = repository.categories.clone();
-                    let name = command.name.clone();
-                    let user_id = current_user.id;
+                .create(&slug_source, tx, move |tx, slug| {
+                    let inner_command = command.clone();
                     let slug = models::CategorySlug::new(slug);
                     async move {
-                        let row = categories.insert(tx, name.as_str(), user_id, &slug).await;
+                        let row = repositories::insert(tx, &inner_command.name, user_id, &slug).await;
                         match row {
-                            // success insert row
                             Ok(row) => Ok(models::CategoryModel::from(row)),
-                            // SQL command error or slug generation limit
                             Err(err) => Err(err),
                         }
                     }
                     .boxed()
                 })
                 .await
-        }
-        .boxed()
-    })
-    .await?;
+        })
+        .await
+        .map_err(errors::ServerError::from)?;
 
-    let location = format!("/api/categories/{}", category.slug);
-    Ok(shared::responses::created(location, category.into()))
+    let response = created
+        .pipe(models::CategoryModel::from)
+        .pipe(responses::CategoryResponse::from);
+    let location = format!("/api/categories/{}", response.slug);
+    Ok(shared::responses::created(location, response))
 }
+
+/*
+ */

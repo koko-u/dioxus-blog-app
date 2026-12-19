@@ -2,10 +2,11 @@ use axum::extract;
 
 use crate::errors;
 use crate::features::auth;
+use crate::features::categories::commands;
 use crate::features::categories::models;
+use crate::features::categories::repositories;
 use crate::features::categories::requests;
 use crate::features::categories::responses;
-use crate::repository;
 use crate::shared;
 
 #[utoipa::path(
@@ -26,43 +27,52 @@ use crate::shared;
 pub async fn update_category(
     axum::Extension(current_user): axum::Extension<auth::models::CurrentUser>,
     extract::Path(cond_slug): extract::Path<models::CategorySlug>,
-    extract::State(pool): extract::State<sqlx::PgPool>,
-    extract::State(repository): extract::State<repository::AppRepository>,
+    extract::State(db): extract::State<sea_orm::DatabaseConnection>,
     extract::State(slug_creator): extract::State<shared::services::SlugCreator>,
     extract::Json(request): extract::Json<requests::UpdateCategoryRequest>,
 ) -> Result<axum::Json<responses::CategoryResponse>, errors::ApiError> {
     use futures_util::FutureExt as _;
 
     let command = request
-        .validate_into(current_user.id, cond_slug.clone(), repository.categories.clone())
+        .validate_into(current_user.id, cond_slug.clone(), &db)
         .await?;
 
-    let category = shared::transaction(&pool, |tx| {
-        async move {
+    let updated = db
+        .transaction_async(async move |tx| {
+            let slug_source = command.clone();
+            let inner_command = command.clone();
             slug_creator
-                .create(&command, tx, |tx, set_slug| {
-                    let categories = repository.categories.clone();
-                    let set_name = command.set_name.clone();
-                    let cond_slug = command.cond_slug.clone();
+                .create(&slug_source, tx, move |tx, set_slug| {
+                    let commands::UpdateCategoryCommand {
+                        set_name,
+                        cond_user_id,
+                        cond_slug,
+                    } = inner_command.clone();
+                    let set_slug = models::CategorySlug::new(set_slug);
                     async move {
-                        let row = categories
-                            .update(tx, set_name, set_slug, current_user.id, cond_slug)
-                            .await;
-                        row.map(|row| row.map(models::CategoryModel::from))
-                    }
-                    .boxed()
+                        repositories::update(tx, set_name, &set_slug, cond_user_id, &cond_slug).await
+                    }.boxed()
                 })
                 .await
-        }
-        .boxed()
-    })
-    .await?;
+        })
+        .await
+        .map_err(errors::ServerError::from)?;
 
-    match category {
-        Some(category) => Ok(axum::Json(responses::CategoryResponse::from(category))),
+    match updated {
+        Some(updated) => {
+            use pipe_trait::Pipe as _;
+            updated
+                .pipe(models::CategoryModel::from)
+                .pipe(responses::CategoryResponse::from)
+                .pipe(axum::Json)
+                .pipe(Ok)
+        }
         None => {
             let error = errors::ClientError::not_found(format!("Category not found slug={cond_slug}"));
             Err(error.into())
         }
     }
 }
+
+/*
+ */

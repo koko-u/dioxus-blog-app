@@ -3,8 +3,8 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::tags::models;
+use crate::features::tags::repositories;
 use crate::features::tags::responses;
-use crate::repository;
 use crate::shared;
 
 #[utoipa::path(
@@ -24,9 +24,9 @@ use crate::shared;
 pub async fn get_tag_by_id(
     axum::Extension(current_user): axum::Extension<auth::models::CurrentUser>,
     extract::Path(id): extract::Path<models::TagId>,
-    extract::State(repository): extract::State<repository::AppRepository>,
+    extract::State(db): extract::State<sea_orm::DatabaseConnection>,
 ) -> Result<axum::Json<responses::TagResponse>, errors::ApiError> {
-    let tag = repository.tags.select_by_id(id, current_user.id).await?;
+    let tag = repositories::select_by_id(&db, id, current_user.id).await?;
 
     match tag {
         Some(tag) => {

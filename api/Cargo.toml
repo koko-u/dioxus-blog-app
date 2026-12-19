@@ -92,6 +92,20 @@ uuid = { workspace = true, default-features = true, features = [
     "fast-rng",
     "v7",
 ] }
+sea-orm = { workspace = true, default-features = false, features = [
+    "macros",
+    "stream",
+    "with-time",
+    "with-json",
+    "with-rust_decimal",
+    "with-uuid",
+    "debug-print",
+    "postgres-array",
+    "postgres-vector",
+    "runtime-tokio-rustls",
+    "sqlx-postgres",
+] }
+log = { workspace = true }
 
 axum = { workspace = true, default-features = true, features = ["macros"] }
 tokio = { workspace = true, default-features = true, features = ["full"] }
@@ -115,6 +129,9 @@ axum-keycloak-auth = { workspace = true, default-features = true, features = [] 
 [dependencies.common]
 workspace = true
 features = ["api"]
+
+[dependencies.entity]
+workspace = true
 
 [dependencies.scalar_api_reference]
 workspace = true

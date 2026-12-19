@@ -1,0 +1,19 @@
+[package]
+name = "entity"
+edition = "2024"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+sea-orm = { workspace = true, default-features = false, features = [
+    "macros",
+    "stream",
+    "with-json",
+    "with-rust_decimal",
+    "with-time",
+    "with-uuid",
+    "postgres-array",
+    "postgres-vector",
+    "runtime-tokio-rustls",
+] }

@@ -3,8 +3,8 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::tags::models;
+use crate::features::tags::repositories;
 use crate::features::tags::responses;
-use crate::repository;
 use crate::shared;
 
 #[utoipa::path(
@@ -19,9 +19,9 @@ use crate::shared;
 )]
 pub async fn get_tags(
     axum::Extension(current_user): axum::Extension<auth::models::CurrentUser>,
-    extract::State(repository): extract::State<repository::AppRepository>,
+    extract::State(db): extract::State<sea_orm::DatabaseConnection>,
 ) -> Result<axum::Json<Vec<responses::TagResponse>>, errors::ApiError> {
-    let tags = repository.tags.select_all(current_user.id).await?;
+    let tags = repositories::select_all(&db, current_user.id).await?;
 
     let tags = tags
         .into_iter()

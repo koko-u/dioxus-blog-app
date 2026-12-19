@@ -16,7 +16,7 @@ impl CreateTagRequest {
     pub async fn validate_into(
         self,
         user_id: auth::models::UserId,
-        tags: &repositories::TagsRepository,
+        db: &impl sea_orm::ConnectionTrait,
     ) -> Result<commands::CreateTagCommand, errors::ApiError> {
         use garde::Validate as _;
         let garde_result = self.validate();
@@ -24,7 +24,7 @@ impl CreateTagRequest {
         // name should not be already exists
         let mut name_result: Result<(), garde::Report> = Ok(());
         if let Some(name) = &self.name {
-            let tags = tags.select_by_name(name, user_id).await?;
+            let tags = repositories::select_by_name(db, name, user_id).await?;
             if !tags.is_empty() {
                 let mut report = garde::Report::new();
                 report.append(

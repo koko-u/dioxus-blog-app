@@ -3,9 +3,9 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::tags::models;
+use crate::features::tags::repositories;
 use crate::features::tags::requests;
 use crate::features::tags::responses;
-use crate::repository;
 use crate::shared;
 
 #[utoipa::path(
@@ -26,21 +26,15 @@ use crate::shared;
 pub async fn update_tag(
     axum::Extension(current_user): axum::Extension<auth::models::CurrentUser>,
     extract::Path(id): extract::Path<models::TagId>,
-    extract::State(pool): extract::State<sqlx::PgPool>,
-    extract::State(repository): extract::State<repository::AppRepository>,
+    extract::State(db): extract::State<sea_orm::DatabaseConnection>,
     extract::Json(request): extract::Json<requests::UpdateTagRequest>,
 ) -> Result<axum::Json<responses::TagResponse>, errors::ApiError> {
-    let command = request
-        .validate_into(id, current_user.id, &repository.tags)
-        .await?;
+    let command = request.validate_into(id, current_user.id, &db).await?;
 
-    let updated = shared::transaction(&pool, |tx| {
-        use futures_util::FutureExt as _;
-        let tags = repository.tags.clone();
-
-        async move { tags.update(tx, id, command.name, current_user.id).await }.boxed()
-    })
-    .await?;
+    let updated = db
+        .transaction_async(async move |tx| repositories::update(tx, id, command.name, current_user.id).await)
+        .await
+        .map_err(|err| errors::ServerError::from(err))?;
 
     match updated {
         Some(tag) => {

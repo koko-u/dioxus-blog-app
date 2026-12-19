@@ -3,9 +3,9 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::tags::models;
+use crate::features::tags::repositories;
 use crate::features::tags::requests;
 use crate::features::tags::responses;
-use crate::repository;
 use crate::shared;
 
 #[utoipa::path(
@@ -22,21 +22,17 @@ use crate::shared;
 )]
 pub async fn create_tag(
     axum::Extension(current_user): axum::Extension<auth::models::CurrentUser>,
-    extract::State(pool): extract::State<sqlx::PgPool>,
-    extract::State(repository): extract::State<repository::AppRepository>,
+    extract::State(db): extract::State<sea_orm::DatabaseConnection>,
     extract::Json(request): extract::Json<requests::CreateTagRequest>,
 ) -> Result<shared::responses::Created<responses::TagResponse>, errors::ApiError> {
     use pipe_trait::Pipe as _;
 
-    let command = request.validate_into(current_user.id, &repository.tags).await?;
+    let command = request.validate_into(current_user.id, &db).await?;
 
-    let created = shared::transaction(&pool, |tx| {
-        use futures_util::FutureExt as _;
-        let tags = repository.tags.clone();
-
-        async move { tags.insert(tx, command.name, command.user_id).await }.boxed()
-    })
-    .await?;
+    let created = db
+        .transaction_async(async move |tx| repositories::insert(tx, command.name, command.user_id).await)
+        .await
+        .map_err(|err| errors::ServerError::from(err))?;
 
     let body = created
         .pipe(models::TagModel::from)

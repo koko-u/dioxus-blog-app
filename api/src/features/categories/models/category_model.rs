@@ -1,5 +1,6 @@
+use entity::categories;
+
 use crate::features::categories::models;
-use crate::features::categories::rows;
 
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct CategoryModel {
@@ -8,12 +9,22 @@ pub struct CategoryModel {
     pub slug: models::CategorySlug,
 }
 
-impl From<rows::CategoryRow> for CategoryModel {
-    fn from(row: rows::CategoryRow) -> Self {
+impl From<categories::Model> for CategoryModel {
+    fn from(model: categories::Model) -> Self {
         Self {
-            id: row.id.into(),
-            name: row.name,
-            slug: row.slug.into(),
+            id: model.id.into(),
+            name: model.name,
+            slug: model.slug.into(),
+        }
+    }
+}
+
+impl From<categories::ModelEx> for CategoryModel {
+    fn from(model: categories::ModelEx) -> Self {
+        Self {
+            id: model.id.into(),
+            name: model.name,
+            slug: model.slug.into(),
         }
     }
 }

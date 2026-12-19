@@ -12,14 +12,13 @@ use crate::features::auth;
 
 pub async fn resolve_current_user(
     extract::State(config): extract::State<sync::Arc<config::AppConfig>>,
-    extract::State(pool): extract::State<sqlx::PgPool>,
+    extract::State(db): extract::State<sea_orm::DatabaseConnection>,
     axum::Extension(token): axum::Extension<token::KeycloakToken<auth::models::AppRole>>,
     mut request: extract::Request,
     next: middleware::Next,
 ) -> Result<response::Response, errors::ApiError> {
     let Some(user_row) =
-        auth::repositories::select_user_by_subject(&pool, config.id_provider().issuer(), token.subject)
-            .await?
+        auth::repositories::select_user_by_subject(&db, config.id_provider().issuer(), token.subject).await?
     else {
         // cannot find user by JWT token subject
         return Err(errors::ClientError::Forbidden.into());
@@ -35,7 +34,7 @@ pub async fn resolve_current_user(
     }
 
     let current_user = auth::models::CurrentUser {
-        id: user_row.id,
+        id: user_row.id.into(),
         username: token.extra.profile.preferred_username,
         display_name: token.extra.profile.full_name,
         roles,

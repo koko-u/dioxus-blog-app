@@ -45,3 +45,16 @@ get-token username password:
         username={{ username }} \
         password={{ password }} \
         | jq -r '.access_token'
+
+# generate entities
+[env("RUSTUP_TOOLCHAIN", "nightly")]
+sea-orm:
+    @sea-orm-cli generate entity \
+        --output-dir {{ workspace_root }}/entity/src \
+        --lib \
+        --entity-format dense \
+        --date-time-crate time \
+        --ignore-tables _sqlx_migrations \
+        --er-diagram
+    @cargo +nightly fmt --package entity -- \
+        --config format_generated_files=true

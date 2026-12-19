@@ -18,7 +18,7 @@ impl UpdateCategoryRequest {
         self,
         cond_user_id: auth::models::UserId,
         cond_slug: models::CategorySlug,
-        categories: repositories::CategoriesRepository,
+        db: &impl sea_orm::ConnectionTrait,
     ) -> Result<commands::UpdateCategoryCommand, errors::ApiError> {
         use garde::Validate as _;
         let garde_result = self.validate();
@@ -26,7 +26,7 @@ impl UpdateCategoryRequest {
         // 同じユーザーで、既に存在している name に変更することは許されない
         let mut name_result: Result<(), garde::Report> = Ok(());
         if let Some(name) = &self.name {
-            let found = categories.select_by_name(cond_user_id, name).await?;
+            let found = repositories::select_by_name(db, cond_user_id, name).await?;
             if found.iter().any(|row| row.slug == cond_slug.as_ref()) {
                 let mut report = garde::Report::new();
                 report.append(garde::Path::new("name"), garde::Error::new("name already exists"));

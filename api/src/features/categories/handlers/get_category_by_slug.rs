@@ -1,11 +1,10 @@
 use axum::extract;
-use pipe_trait::Pipe;
 
 use crate::errors;
 use crate::features::auth;
 use crate::features::categories::models;
+use crate::features::categories::repositories;
 use crate::features::categories::responses;
-use crate::repository;
 use crate::shared;
 
 #[utoipa::path(
@@ -25,16 +24,15 @@ use crate::shared;
 pub async fn get_category_by_slug(
     axum::Extension(current_user): axum::Extension<auth::models::CurrentUser>,
     extract::Path(slug): extract::Path<models::CategorySlug>,
-    extract::State(repository): extract::State<repository::AppRepository>,
+    extract::State(db): extract::State<sea_orm::DatabaseConnection>,
 ) -> Result<axum::Json<responses::CategoryResponse>, errors::ApiError> {
-    let row = repository
-        .categories
-        .select_by_slug(current_user.id, &slug)
-        .await?;
+    use pipe_trait::Pipe as _;
 
-    match row {
-        Some(row) => {
-            let response = row
+    let category = repositories::select_by_slug(&db, current_user.id, &slug).await?;
+
+    match category {
+        Some(category) => {
+            let response = category
                 .pipe(models::CategoryModel::from)
                 .pipe(responses::CategoryResponse::from);
             Ok(axum::Json(response))

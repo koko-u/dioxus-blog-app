@@ -10,7 +10,7 @@ pub async fn scalar() -> axum::response::Html<String> {
         "orderRequiredPropertiesFirst": false,
         "orderSchemaPropertiesBy": "preserve",
         "theme": "deepSpace",
-        "defaultHttpClient": "angular/httpclient"
+        "defaultHttpClient": "rust/reqwest",
     });
 
     axum::response::Html(scalar_api_reference::scalar_html_default(&config))

@@ -4,7 +4,7 @@ use axum::http;
 use crate::errors;
 use crate::features::auth;
 use crate::features::categories::models;
-use crate::repository;
+use crate::features::categories::repositories;
 use crate::shared;
 
 #[utoipa::path(
@@ -24,19 +24,14 @@ use crate::shared;
 pub async fn delete_category(
     axum::Extension(current_user): axum::Extension<auth::models::CurrentUser>,
     extract::Path(slug): extract::Path<models::CategorySlug>,
-    extract::State(pool): extract::State<sqlx::PgPool>,
-    extract::State(repository): extract::State<repository::AppRepository>,
+    extract::State(db): extract::State<sea_orm::DatabaseConnection>,
 ) -> Result<http::StatusCode, errors::ApiError> {
-    use futures_util::FutureExt as _;
+    let deleted = db
+        .transaction_async(async move |tx| repositories::delete(tx, current_user.id, slug.into_inner()).await)
+        .await
+        .map_err(|e| errors::ServerError::from(e))?;
 
-    let deleted_row = shared::transaction(&pool, |tx| {
-        let categories = repository.categories.clone();
-        let slug = slug.clone();
-        async move { categories.delete(tx, current_user.id, &slug).await }.boxed()
-    })
-    .await?;
-
-    match deleted_row {
+    match deleted {
         Some(_) => Ok(http::StatusCode::NO_CONTENT),
         None => {
             let error = errors::ClientError::not_found("Category not found slug={slug}");
