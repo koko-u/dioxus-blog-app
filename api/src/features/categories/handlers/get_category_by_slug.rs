@@ -3,7 +3,7 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::categories::models;
-use crate::features::categories::repositories;
+use crate::features::categories::repository;
 use crate::features::categories::responses;
 use crate::shared;
 
@@ -28,7 +28,8 @@ pub async fn get_category_by_slug(
 ) -> Result<axum::Json<responses::CategoryResponse>, errors::ApiError> {
     use pipe_trait::Pipe as _;
 
-    let category = repositories::select_by_slug(&db, current_user.id, &slug).await?;
+    let categories = repository::categories(&db, current_user.id);
+    let category = categories.select_by_slug(&slug).await?;
 
     match category {
         Some(category) => {

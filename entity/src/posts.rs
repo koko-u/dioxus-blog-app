@@ -6,13 +6,14 @@ use sea_orm::entity::prelude::*;
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "posts")]
 pub struct Model {
-    #[sea_orm(primary_key, auto_increment = false)]
+    #[sea_orm(primary_key, auto_increment = false, unique_key = "post_id_user_id_unique")]
     pub id: Uuid,
     pub title: String,
     #[sea_orm(unique)]
     pub slug: String,
     #[sea_orm(column_type = "Text", nullable)]
     pub content: Option<String>,
+    #[sea_orm(unique_key = "post_id_user_id_unique")]
     pub user_id: Uuid,
     pub category_id: Uuid,
     pub created_at: TimeDateTimeWithTimeZone,

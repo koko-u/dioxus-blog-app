@@ -8,7 +8,7 @@ use sea_orm::entity::prelude::*;
 pub struct Model {
     #[sea_orm(primary_key, auto_increment = false, unique_key = "tag_id_user_id_unique")]
     pub id: Uuid,
-    #[sea_orm(unique)]
+    #[sea_orm(unique_key = "tag_name_user_id_unique")]
     pub name: String,
     #[sea_orm(unique_key = "tag_id_user_id_unique")]
     pub user_id: Uuid,

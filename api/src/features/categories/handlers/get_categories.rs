@@ -3,7 +3,7 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::categories::models;
-use crate::features::categories::repositories;
+use crate::features::categories::repository;
 use crate::features::categories::responses;
 use crate::shared;
 
@@ -21,7 +21,8 @@ pub async fn get_categories(
     axum::Extension(current_user): axum::Extension<auth::models::CurrentUser>,
     extract::State(db): extract::State<sea_orm::DatabaseConnection>,
 ) -> Result<axum::Json<Vec<responses::CategoryResponse>>, errors::ApiError> {
-    let categories = repositories::select_by_user_id(&db, current_user.id).await?;
+    let categories = repository::categories(&db, current_user.id);
+    let categories = categories.select_all().await?;
 
     let response = categories
         .into_iter()

@@ -4,7 +4,7 @@ use crate::errors;
 use crate::features::auth;
 use crate::features::tags::commands;
 use crate::features::tags::models;
-use crate::features::tags::repositories;
+use crate::features::tags::repository;
 
 #[derive(Debug, Clone, Eq, PartialEq, serde::Deserialize, garde::Validate, utoipa::ToSchema)]
 pub struct UpdateTagRequest {
@@ -26,7 +26,7 @@ impl UpdateTagRequest {
         // update name should not be already exists
         let mut name_result: Result<(), garde::Report> = Ok(());
         if let Some(name) = &self.name {
-            let tags = repositories::select_by_name(db, name, user_id).await?;
+            let tags = repository::tags(db, user_id).select_by_name(name).await?;
             let id = id.clone();
             if tags.iter().any(|tag| tag.id != id.into_inner()) {
                 let mut report = garde::Report::new();

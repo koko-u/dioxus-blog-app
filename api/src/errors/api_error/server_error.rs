@@ -12,6 +12,7 @@ use crate::shared;
     sea_orm::DbErr,
     std::io::Error,
     url::ParseError,
+    uuid::Error,
     shared::SlugError,
     common::iter_ext::error::MoreThanOneError
 )]

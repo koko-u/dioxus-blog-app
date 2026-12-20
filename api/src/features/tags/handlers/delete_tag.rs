@@ -4,7 +4,7 @@ use axum::http;
 use crate::errors;
 use crate::features::auth;
 use crate::features::tags::models;
-use crate::features::tags::repositories;
+use crate::features::tags::repository;
 use crate::shared;
 
 #[utoipa::path(
@@ -27,7 +27,10 @@ pub async fn delete_tag(
     extract::State(db): extract::State<sea_orm::DatabaseConnection>,
 ) -> Result<http::StatusCode, errors::ApiError> {
     let deleted = db
-        .transaction_async(async move |tx| repositories::delete(tx, id, current_user.id).await)
+        .transaction_async(async move |tx| {
+            let tags = repository::tags(tx, current_user.id);
+            tags.delete(id).await
+        })
         .await
         .map_err(|err| errors::ServerError::from(err))?;
 

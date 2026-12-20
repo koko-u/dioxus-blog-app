@@ -1,6 +1,5 @@
 use entity::posts;
 
-use crate::errors;
 use crate::features::auth;
 use crate::features::categories;
 use crate::features::posts::models;
@@ -25,15 +24,11 @@ impl From<posts::ModelEx> for PostModel {
             .categories
             .into_option()
             .expect("Expect to fetch posts with categories");
-        let tags = model
-            .tags
-            .into_iter()
-            .map(|model| tags::models::TagModel::from(model))
-            .collect();
+        let tags = model.tags.into_iter().map(tags::models::TagModel::from).collect();
 
         Self {
             id: model.id.into(),
-            slug: model.slug.into(),
+            slug: model.slug,
             title: model.title,
             content: model.content,
             user_id: model.user_id.into(),

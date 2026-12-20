@@ -4,7 +4,7 @@ use crate::errors;
 use crate::features::auth;
 use crate::features::categories::commands;
 use crate::features::categories::models;
-use crate::features::categories::repositories;
+use crate::features::categories::repository;
 use crate::features::categories::requests;
 use crate::features::categories::responses;
 use crate::shared;
@@ -43,15 +43,12 @@ pub async fn update_category(
             let inner_command = command.clone();
             slug_creator
                 .create(&slug_source, tx, move |tx, set_slug| {
+                    let categories = repository::categories(tx, current_user.id);
                     let commands::UpdateCategoryCommand {
-                        set_name,
-                        cond_user_id,
-                        cond_slug,
+                        set_name, cond_slug, ..
                     } = inner_command.clone();
                     let set_slug = models::CategorySlug::new(set_slug);
-                    async move {
-                        repositories::update(tx, set_name, &set_slug, cond_user_id, &cond_slug).await
-                    }.boxed()
+                    async move { categories.update(set_name, &set_slug, &cond_slug).await }.boxed()
                 })
                 .await
         })

@@ -3,7 +3,7 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::categories::models;
-use crate::features::categories::repositories;
+use crate::features::categories::repository;
 use crate::features::categories::requests;
 use crate::features::categories::responses;
 use crate::shared;
@@ -40,8 +40,9 @@ pub async fn create_category(
                 .create(&slug_source, tx, move |tx, slug| {
                     let inner_command = command.clone();
                     let slug = models::CategorySlug::new(slug);
+                    let categories = repository::categories(tx, user_id);
                     async move {
-                        let row = repositories::insert(tx, &inner_command.name, user_id, &slug).await;
+                        let row = categories.insert(&inner_command.name, &slug).await;
                         match row {
                             Ok(row) => Ok(models::CategoryModel::from(row)),
                             Err(err) => Err(err),

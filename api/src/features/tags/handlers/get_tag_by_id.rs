@@ -3,7 +3,7 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::tags::models;
-use crate::features::tags::repositories;
+use crate::features::tags::repository;
 use crate::features::tags::responses;
 use crate::shared;
 
@@ -26,7 +26,7 @@ pub async fn get_tag_by_id(
     extract::Path(id): extract::Path<models::TagId>,
     extract::State(db): extract::State<sea_orm::DatabaseConnection>,
 ) -> Result<axum::Json<responses::TagResponse>, errors::ApiError> {
-    let tag = repositories::select_by_id(&db, id, current_user.id).await?;
+    let tag = repository::tags(&db, current_user.id).select_by_id(id).await?;
 
     match tag {
         Some(tag) => {

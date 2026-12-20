@@ -7,7 +7,7 @@ CREATE TABLE "tags"
     "created_at" timestamptz  NOT NULL DEFAULT now(),
     "updated_at" timestamptz  NOT NULL DEFAULT now(),
     CONSTRAINT "tags_pkey" PRIMARY KEY ("id"),
-    CONSTRAINT "tag_name_unique" UNIQUE ("name"),
+    CONSTRAINT "tag_name_user_id_unique" UNIQUE ("name", "user_id"),
     CONSTRAINT "tag_id_user_id_unique" UNIQUE ("id", "user_id"),
     CONSTRAINT "tag_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users" ("id") ON DELETE CASCADE
 );

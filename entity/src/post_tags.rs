@@ -6,24 +6,23 @@ use sea_orm::entity::prelude::*;
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
 #[sea_orm(table_name = "post_tags")]
 pub struct Model {
-    #[sea_orm(primary_key, auto_increment = false, unique_key = "post_tags_post_id_user_id")]
+    #[sea_orm(primary_key, auto_increment = false)]
     pub post_id: Uuid,
-    #[sea_orm(primary_key, auto_increment = false, unique_key = "post_tags_tag_id_user_id")]
+    #[sea_orm(primary_key, auto_increment = false)]
     pub tag_id: Uuid,
-    #[sea_orm(unique_key = "post_tags_tag_id_user_id")]
     pub user_id: Uuid,
     #[sea_orm(
         belongs_to,
-        from = "post_id",
-        to = "id",
+        from = "(post_id, user_id)",
+        to = "(id, user_id)",
         on_update = "NoAction",
         on_delete = "Cascade"
     )]
     pub posts: BelongsTo<super::posts::Entity>,
     #[sea_orm(
         belongs_to,
-        from = "tag_id",
-        to = "id",
+        from = "(tag_id, user_id)",
+        to = "(id, user_id)",
         on_update = "NoAction",
         on_delete = "Cascade"
     )]

@@ -3,7 +3,7 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::tags::models;
-use crate::features::tags::repositories;
+use crate::features::tags::repository;
 use crate::features::tags::requests;
 use crate::features::tags::responses;
 use crate::shared;
@@ -32,9 +32,12 @@ pub async fn update_tag(
     let command = request.validate_into(id, current_user.id, &db).await?;
 
     let updated = db
-        .transaction_async(async move |tx| repositories::update(tx, id, command.name, current_user.id).await)
+        .transaction_async(async move |tx| {
+            let tags = repository::tags(tx, current_user.id);
+            tags.update(id, command.name).await
+        })
         .await
-        .map_err(|err| errors::ServerError::from(err))?;
+        .map_err(errors::ServerError::from)?;
 
     match updated {
         Some(tag) => {

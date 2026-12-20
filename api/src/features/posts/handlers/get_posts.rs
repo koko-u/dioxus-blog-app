@@ -3,7 +3,7 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::posts::models;
-use crate::features::posts::repositories;
+use crate::features::posts::repository;
 use crate::features::posts::responses;
 use crate::shared;
 
@@ -21,7 +21,7 @@ pub async fn get_posts(
     axum::Extension(current_user): axum::Extension<auth::models::CurrentUser>,
     extract::State(db): extract::State<sea_orm::DatabaseConnection>,
 ) -> Result<axum::Json<Vec<responses::PostResponse>>, errors::ApiError> {
-    let rows = repositories::select_all(&db, current_user.id).await?;
+    let rows = repository::posts(&db, current_user.id).select_all().await?;
 
     let response = rows
         .into_iter()

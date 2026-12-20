@@ -65,7 +65,6 @@ sqlx = { workspace = true, default-features = true, features = [
     "time",
     "rust_decimal",
 ] }
-sqlx-qb-helper = { workspace = true }
 time = { workspace = true, default-features = true, features = [
     "formatting",
     "local-offset",

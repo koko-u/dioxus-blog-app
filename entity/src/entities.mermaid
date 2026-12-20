@@ -18,14 +18,14 @@ erDiagram
     post_tags {
         uuid post_id PK,FK
         uuid tag_id PK,FK
-        uuid user_id UK
+        uuid user_id FK
     }
     posts {
         uuid id PK
         varchar title
         varchar slug UK
         text content
-        uuid user_id FK
+        uuid user_id FK,UK
         uuid category_id FK
         timestamptz created_at
         timestamptz updated_at
@@ -49,8 +49,8 @@ erDiagram
     categories }o--|| users : "user_id"
     comments }o--|| posts : "post_id"
     comments }o--|| users : "user_id"
-    post_tags }o--|| posts : "post_id"
-    post_tags }o--|| tags : "tag_id"
+    post_tags }o--|| posts : "post_id, user_id"
+    post_tags }o--|| tags : "tag_id, user_id"
     posts }o--|| categories : "category_id, user_id"
     posts }o--|| users : "user_id"
     posts }o--o{ tags : "[post_tags]"

@@ -11,6 +11,7 @@ CREATE TABLE "posts"
     "updated_at"  timestamptz  NOT NULL DEFAULT now(),
     CONSTRAINT "posts_pkey" PRIMARY KEY ("id"),
     CONSTRAINT "post_slug_unique" UNIQUE ("slug"),
+    CONSTRAINT "post_id_user_id_unique" UNIQUE ("id", "user_id"),
     CONSTRAINT "post_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users" ("id") ON DELETE CASCADE,
     CONSTRAINT "post_category_id_user_id_fkey" FOREIGN KEY ("category_id", "user_id")
         REFERENCES "categories" ("id", "user_id") ON DELETE CASCADE

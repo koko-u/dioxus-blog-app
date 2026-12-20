@@ -3,7 +3,7 @@ use axum::extract;
 use crate::errors;
 use crate::features::auth;
 use crate::features::tags::models;
-use crate::features::tags::repositories;
+use crate::features::tags::repository;
 use crate::features::tags::requests;
 use crate::features::tags::responses;
 use crate::shared;
@@ -30,7 +30,10 @@ pub async fn create_tag(
     let command = request.validate_into(current_user.id, &db).await?;
 
     let created = db
-        .transaction_async(async move |tx| repositories::insert(tx, command.name, command.user_id).await)
+        .transaction_async(async move |tx| {
+            let tags = repository::tags(tx, current_user.id);
+            tags.insert(command.name).await
+        })
         .await
         .map_err(|err| errors::ServerError::from(err))?;
 
