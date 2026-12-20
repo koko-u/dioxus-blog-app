@@ -17,7 +17,7 @@ use crate::shared;
     tag = "Categories",
     responses(
         (status = 200, description = "Category Data", body = responses::CategoryResponse),
-        (status = 404, description = "the Product is not found", body = shared::responses::ProblemDetails),
+        (status = 404, description = "the Category is not found", body = shared::responses::ProblemDetails),
         (status = 500, description = "Internal server error", body = shared::responses::ProblemDetails),
     )
 )]
@@ -39,7 +39,7 @@ pub async fn get_category_by_slug(
             Ok(axum::Json(response))
         }
         None => {
-            let error = errors::ClientError::not_found(format!("Category not found id={slug}"));
+            let error = errors::ClientError::not_found(format!("Category not found slug={slug}"));
             Err(error.into())
         }
     }

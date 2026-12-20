@@ -2,10 +2,10 @@ use garde_report_macro::merge;
 
 use crate::errors;
 use crate::features::auth;
-use crate::features::categories;
 use crate::features::posts::commands;
-use crate::features::tags;
+use crate::features::posts::requests::check;
 use crate::shared::validators;
+
 #[derive(Debug, Clone, Eq, PartialEq, serde::Deserialize, garde::Validate, utoipa::ToSchema)]
 pub struct CreatePostRequest {
     #[garde(required, length(max = 255))]
@@ -16,6 +16,7 @@ pub struct CreatePostRequest {
     pub content: Option<String>,
     #[garde(required, custom(validators::uuid_v7_opt))]
     pub category_id: Option<String>,
+    #[serde(default)]
     #[garde(inner(custom(validators::uuid_v7)))]
     pub tag_ids: Vec<String>,
 }
@@ -30,53 +31,14 @@ impl CreatePostRequest {
         let garde_result = self.validate();
 
         // category id existence
-        let mut category_result: Result<(), garde::Report> = Ok(());
-        if let Some(category_id) = &self.category_id {
-            let category_id = category_id
-                .parse::<categories::models::CategoryId>()
-                .map_err(errors::ServerError::from)?;
-            let categories = categories::repository::categories(db, user_id);
-            let category = categories.select_by_id(category_id).await?;
-            if category.is_none() {
-                // there is no category data
-                let mut report = garde::Report::new();
-                report.append(
-                    garde::Path::new("category_id"),
-                    garde::Error::new("There is no category data"),
-                );
-                category_result = Err(report);
-            }
-        }
+        let category_result = check::exists_category(db, user_id, &self.category_id).await?;
 
         // tag ids existence
-        let mut tag_result: Result<(), garde::Report> = Ok(());
-        for tag_id in self.tag_ids.iter().map(|id| id.parse::<tags::models::TagId>()) {
-            let tag_id = tag_id.map_err(errors::ServerError::from)?;
-            let tag = tags::repository::tags(db, user_id).select_by_id(tag_id).await?;
-            if tag.is_none() {
-                let mut report = garde::Report::new();
-                report.append(
-                    garde::Path::new("tag_ids"),
-                    garde::Error::new("There is no tag data"),
-                );
-                tag_result = Err(report);
-                break;
-            }
-        }
+        let tag_result = check::exists_tags(db, user_id, &self.tag_ids).await?;
 
         match (garde_result, category_result, tag_result) {
-            (Ok(_), Ok(_), Ok(_)) => {
-                let category_id = self
-                    .category_id
-                    .expect("category_id should be present")
-                    .parse::<categories::models::CategoryId>()
-                    .expect("category_id should be uuidv7 format");
-                let tag_ids = self
-                    .tag_ids
-                    .into_iter()
-                    .map(|id| id.parse::<tags::models::TagId>())
-                    .collect::<Result<Vec<_>, _>>()
-                    .expect("tag_id should be uuidv7 format");
+            (Ok(_), Ok(category_id), Ok(tag_ids)) => {
+                let category_id = category_id.expect("category_id should be present");
                 Ok(commands::CreatePostCommand {
                     title: self.title.expect("title should be present"),
                     content: self.content,

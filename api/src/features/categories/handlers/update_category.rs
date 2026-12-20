@@ -21,6 +21,7 @@ use crate::shared;
     responses(
         (status = 200, description = "the Updated Category", body = responses::CategoryResponse),
         (status = 400, description = "Validation Error", body = shared::responses::ProblemDetails),
+        (status = 404, description = "the Category not Found", body = shared::responses::ProblemDetails),
         (status = 500, description = "Internal Server Error", body = shared::responses::ProblemDetails)
     )
 )]
@@ -70,6 +71,3 @@ pub async fn update_category(
         }
     }
 }
-
-/*
- */

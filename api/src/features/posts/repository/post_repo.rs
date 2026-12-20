@@ -53,6 +53,25 @@ where
         Ok(post)
     }
 
+    pub async fn select_by_slug(
+        self,
+        slug: &models::PostSlug,
+    ) -> Result<Option<posts::ModelEx>, errors::ServerError> {
+        let post = Posts::load()
+            .with(Users)
+            .with(Categories)
+            .with(Tags)
+            .filter(
+                sea_orm::Condition::all()
+                    .add(posts::Column::Slug.eq(slug.to_string()))
+                    .add(posts::Column::UserId.eq(self.user_id.into_inner())),
+            )
+            .one(self.db)
+            .await?;
+
+        Ok(post)
+    }
+
     pub async fn insert(
         self,
         title: impl Into<String>,
@@ -85,5 +104,50 @@ where
 
         let result = PostTags::insert_many(data).exec_with_returning(self.db).await?;
         Ok(result)
+    }
+
+    pub async fn dissociate(self, post_id: models::PostId) -> Result<(), errors::ServerError> {
+        PostTags::delete_many()
+            .filter(
+                sea_orm::Condition::all()
+                    .add(post_tags::Column::UserId.eq(self.user_id.into_inner()))
+                    .add(post_tags::Column::PostId.eq(post_id.into_inner())),
+            )
+            .exec(self.db)
+            .await?;
+
+        Ok(())
+    }
+
+    pub async fn update(
+        self,
+        cond_slug: &models::PostSlug,
+        title: impl Into<String>,
+        slug: &models::PostSlug,
+        content: &Option<String>,
+        category_id: categories::models::CategoryId,
+    ) -> Result<Option<posts::Model>, errors::ServerError> {
+        let db = self.db;
+        let Some(post) = Posts::find_by_slug(cond_slug.to_string()).one(db).await? else {
+            return Ok(None);
+        };
+        let mut data: posts::ActiveModel = post.into();
+        data.title = sea_orm::Set(title.into());
+        data.slug = sea_orm::Set(slug.to_string());
+        data.content = sea_orm::Set(content.clone());
+        data.category_id = sea_orm::Set(category_id.into_inner());
+
+        let post = data.update(db).await?;
+        Ok(Some(post))
+    }
+
+    pub async fn delete_by_slug(
+        self,
+        slug: &models::PostSlug,
+    ) -> Result<Option<posts::Model>, errors::ServerError> {
+        let post = Posts::delete_by_slug(slug.to_string())
+            .exec_with_returning(self.db)
+            .await?;
+        Ok(post)
     }
 }
